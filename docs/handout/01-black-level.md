@@ -160,6 +160,8 @@ return out;
 
 ## 7. 練習
 
+可以在[互動頁面](https://boyulincv.github.io/isp-pipeline/)拖動 BL 的滑桿，親眼看到下面兩題的結果。
+
 1. BL 真正是 64，如果設成 100，畫面暗部會怎樣？
 2. 如果設成 30，暗部經過 white balance 後會怎樣？
 

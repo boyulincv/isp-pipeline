@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Black level 互動頁</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Black level：黑色不是 0</h1>
+    <p>感光元件在全黑時也有讀值。拖動滑桿，看看底座扣太少、剛好、扣太多時，畫面會怎樣。</p>
+  </header>
+
+  <section class="views" aria-label="影像比較">
+    <figure>
+      <canvas id="before"></canvas>
+      <figcaption>沒扣 black level</figcaption>
+    </figure>
+    <figure>
+      <canvas id="after"></canvas>
+      <figcaption>扣掉 <b id="afterBl"></b> 之後</figcaption>
+    </figure>
+  </section>
+
+  <section class="panel">
+    <div class="main-control">
+      <label for="bl">你設定的 BL <output id="blOut" for="bl"></output></label>
+      <input id="bl" type="range" min="0" max="200" value="64">
+      <div class="presets" id="presets" aria-label="快速設定"></div>
+      <p id="verdict" role="status"></p>
+    </div>
+    <dl>
+      <div><dt>平均誤差</dt><dd id="mae"></dd></div>
+      <div><dt>變成 0 的像素</dt><dd id="zero"></dd></div>
+      <div><dt>輸出最小值</dt><dd id="min"></dd></div>
+    </dl>
+  </section>
+
+  <section>
+    <h2>暗部讀值的分布</h2>
+    <p>只畫出 raw 讀值 0～255 的部分。落在你設定的 BL 左邊的像素（橘色），都會被截成 0。</p>
+    <div class="chart"><svg id="hist" role="img" aria-label="raw 讀值 0 到 255 的分布圖"></svg><div id="tip" hidden></div></div>
+  </section>
+
+  <section>
+    <h2>挑一個點，看公式怎麼算</h2>
+    <p>點上面任一張圖，會列出那個位置 2×2 的 RGGB 四個像素。</p>
+    <p class="formula">out = (raw − BL) / (WL − BL)</p>
+    <div class="scroll"><table>
+      <thead><tr><th>顏色</th><th>raw</th><th>計算</th><th>截到 0～1</th></tr></thead>
+      <tbody id="pixels"></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>模擬的感光元件</h2>
+    <div class="settings">
+      <div><label for="trueBl">真正的 BL <output id="trueBlOut"></output></label>
+        <input id="trueBl" type="range" min="0" max="150" value="64"></div>
+      <div><label for="noise">雜訊強度 <output id="noiseOut"></output></label>
+        <input id="noise" type="range" min="0" max="20" value="2"></div>
+      <div><label class="check"><input id="wb" type="checkbox" checked> 顯示時加上 white balance（R×2、G×1、B×1.6）</label></div>
+      <div><label for="file">換成自己的圖片</label>
+        <input id="file" type="file" accept="image/*"></div>
+    </div>
+    <p class="note">圖片只在你的瀏覽器裡處理，不會上傳。WL 固定為 1023。為了看得到顏色，顯示時每 2×2 個像素合成一點並加上 gamma；black level correction 由 C++ 編譯成的 WebAssembly 計算。</p>
+  </section>
+
+  <footer><a href="https://github.com/boyulincv/isp-pipeline/blob/main/docs/handout/01-black-level.md">閱讀講義第 1 章</a></footer>
+</main>
+<script src="isp.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
