@@ -6,6 +6,6 @@
 
 | 章 | 主題 | 狀態 |
 |---|---|---|
-| 01 | [Black level](01-black-level.md) | 原理完成，程式講解待補 |
+| 01 | [Black level](01-black-level.md) | 原理、Python 完成，C++ 待補 |
 
 後續章節：white balance、demosaic、CCM、denoise、tone mapping、gamma、sharpening、真實 RAW。

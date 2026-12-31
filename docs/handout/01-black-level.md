@@ -62,7 +62,46 @@ $$
 
 ## 5. Python 逐行講解
 
-（程式完成後補上）
+程式：[`python/isp/black_level.py`](../../python/isp/black_level.py)
+
+```python
+def black_level_correction(raw, black_level, white_level):
+    """扣掉 black level，並縮放到 [0, 1]。"""
+    if white_level <= black_level:
+        raise ValueError("white_level 必須大於 black_level")
+
+    signal = raw.astype(np.float32) - black_level
+    out = signal / (white_level - black_level)
+    return np.clip(out, 0.0, 1.0)
+```
+
+- **`def ...`**：輸入 raw 陣列，以及 BL、WL 兩個數字。
+- **`if white_level <= black_level`**：兩者相等時分母是 0，WL 較小時結果正負顛倒，所以直接報錯。
+- **`raw.astype(np.float32) - black_level`**：公式的分子。raw 是 `uint16`，只能存 0～65535，直接算 60 - 64 會得到 65532，暗部雜訊就變成極大的數字。先轉成 `float32` 才能得到 -4。
+- **`signal / (white_level - black_level)`**：公式的除法。NumPy 會一次對整張圖的每個像素計算，不用寫迴圈。
+- **`np.clip(out, 0.0, 1.0)`**：小於 0 變成 0，大於 1 變成 1。
+
+### 模擬感光元件
+
+程式：[`python/isp/sensor.py`](../../python/isp/sensor.py)。它做的事和 black level correction 相反，用來產生測試用的 raw：
+
+1. 每個像素只留一種顏色，排成 RGGB。`0::2` 是第 0、2、4… 列（或行），`1::2` 是第 1、3、5…。
+2. 乘上 `(WL - BL)` 再加 `BL`，也就是把公式倒過來算。
+3. 加上平均為 0 的隨機雜訊。`seed` 固定，每次結果才會一樣。
+4. 四捨五入成整數，並限制在 0～WL。
+
+### 用範例圖實測
+
+真正的 BL 是 64，改變程式裡設定的 BL，和沒有雜訊的正確答案比較：
+
+| 設定的 BL | 平均誤差 | 變成 0 的像素 |
+|---|---|---|
+| 0（等於沒扣） | 0.0492 | 0% |
+| 30 | 0.0270 | 0% |
+| **64** | **0.0016** | 4.3% |
+| 100 | 0.0237 | 25.6% |
+
+設對時誤差最小，剩下的來自雜訊和取整數。
 
 ## 6. C++ 逐行講解
 
@@ -73,4 +112,7 @@ $$
 1. BL 真正是 64，如果設成 100，畫面暗部會怎樣？
 2. 如果設成 30，暗部經過 white balance 後會怎樣？
 
-解答：（討論後補上）
+**解答**
+
+1. 讀值 64～100 之間原本有內容，扣掉 100 後全部變成 0，暗部細節糊成一片黑。實測有 25.6% 的像素變成 0。
+2. 還剩 34 的底座沒扣掉，黑色會變成灰色。再乘上增益 2、1、1.6，R、G、B 變成 68、34、54，暗部偏洋紅。
