@@ -8,4 +8,5 @@
 ## 專案結構
 
 - `data/`：輸入影像
+- `docs/`：[講義](docs/README.md)，一個模組一章
 - `legacy/`：重寫前的 Python 版，保留作為對照，用法見 [legacy/README.md](legacy/README.md)
