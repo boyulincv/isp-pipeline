@@ -105,7 +105,58 @@ def black_level_correction(raw, black_level, white_level):
 
 ## 6. C++ 逐行講解
 
-（程式完成後補上）
+### 標頭檔：告訴別人有什麼可以用
+
+程式：[`cpp/include/isp/black_level.hpp`](../../cpp/include/isp/black_level.hpp)
+
+```cpp
+#pragma once
+
+#include <cstdint>
+#include <vector>
+
+namespace isp {
+std::vector<float> black_level_correction(const std::vector<std::uint16_t>& raw,
+                                          float black_level, float white_level);
+}
+```
+
+- **`#pragma once`**：同一個標頭檔被引用很多次時，只讀一次，避免重複定義。
+- **`#include`**：`<cstdint>` 提供 `std::uint16_t`，`<vector>` 提供 `std::vector`。
+- **`namespace isp`**：把名稱收在 `isp::` 底下，避免和別的函式庫撞名。
+- **`std::vector<float>`**：可變長度的陣列，這裡是回傳值的型別。C++ 的型別要寫明，Python 則是執行時才決定。
+- **`const std::vector<std::uint16_t>& raw`**：`&` 表示直接看原本的資料，不複製整張圖；`const` 保證函式不會改到它。
+
+### 實作檔：真正的計算
+
+程式：[`cpp/src/black_level.cpp`](../../cpp/src/black_level.cpp)
+
+```cpp
+if (white_level <= black_level) {
+    throw std::invalid_argument("white_level 必須大於 black_level");
+}
+
+const float range = white_level - black_level;
+std::vector<float> out(raw.size());
+
+for (std::size_t i = 0; i < raw.size(); ++i) {
+    const float signal = static_cast<float>(raw[i]) - black_level;
+    out[i] = std::clamp(signal / range, 0.0f, 1.0f);
+}
+return out;
+```
+
+- **`throw std::invalid_argument`**：等於 Python 的 `raise ValueError`。
+- **`const float range`**：分母每個像素都一樣，所以在迴圈外先算好一次。
+- **`std::vector<float> out(raw.size())`**：準備一個和輸入一樣長的陣列放結果。
+- **`for (...)`**：從第 0 個像素走到最後一個。Python 版看不到迴圈，是因為 NumPy 在內部做掉了。`std::size_t` 是用來表示大小和索引的無號整數。
+- **`static_cast<float>(raw[i])`**：明確地把 `uint16` 轉成 `float`，對應 Python 的 `astype(np.float32)`。
+- **`std::clamp(x, 0.0f, 1.0f)`**：對應 `np.clip`。`0.0f` 的 `f` 表示 `float`；少了它會是 `double`，三個參數型別不同就無法編譯。
+- **`return out`**：編譯器會避免複製，直接把整個陣列交出去。
+
+### 兩版比對
+
+[`cpp/src/c_api.cpp`](../../cpp/src/c_api.cpp) 是一層薄薄的介面，讓 Python 能呼叫 C++，之後網頁也會用到。[`test_cpp_match.py`](../../python/tests/test_cpp_match.py) 把 0～65535 每一種讀值，搭配 4 組 BL、WL 都算過一遍，兩版輸出完全相同。
 
 ## 7. 練習
 

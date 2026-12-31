@@ -10,4 +10,19 @@
 - `data/`：輸入影像
 - `docs/handout/`：[講義](docs/handout/README.md)，一個模組一章
 - `python/`：Python 版；在這個資料夾執行 `python -m pytest` 跑測試
+- `cpp/`：C++ 版
 - `legacy/`：重寫前的 Python 版，保留作為對照，用法見 [legacy/README.md](legacy/README.md)
+
+## 編譯 C++ 並執行測試
+
+需要 CMake 和支援 C++17 的編譯器。
+
+```bash
+cmake -S cpp -B cpp/build
+cmake --build cpp/build
+cd python
+pip install -r requirements.txt
+python -m pytest
+```
+
+沒有編譯 C++ 時，兩版比對的測試會自動略過。
