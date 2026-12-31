@@ -1,78 +1,42 @@
 # isp-pipeline
 
-This project implements a simplified Image Signal Processing (ISP) pipeline in Python.
-It simulates a Bayer RGGB sensor from an RGB image and reconstructs the final RGB output through demosaicing, white balance, color correction, tone mapping, and gamma correction.
+從 0 開始實作的 ISP（Image Signal Processing）pipeline，邊學原理邊寫程式。
+每個模組先寫 Python 版，再寫 C++ 版，並比對兩者的輸出。
 
-## Pipeline Includes
+目前進度：第 1 個模組 black level 完成。
 
-- Inverse Gamma (Linearization)
-- Bayer mosaic simulation (RGGB)
-- Demosaicing
-- White balance
-- Color correction matrix
-- Tone mapping
-- Gamma correction
+互動頁面：<https://boyulincv.github.io/isp-pipeline/>
 
+## 專案結構
 
+- `data/`：輸入影像
+- `docs/handout/`：[講義](docs/handout/README.md)，一個模組一章
+- `python/`：Python 版；在這個資料夾執行 `python -m pytest` 跑測試
+- `cpp/`：C++ 版
+- `web/`：互動頁面，計算由 C++ 編譯成的 WebAssembly 執行
+- `legacy/`：重寫前的 Python 版，保留作為對照，用法見 [legacy/README.md](legacy/README.md)
 
-## ISP Pipeline
+## 編譯 C++ 並執行測試
 
-```mermaid
-flowchart TD
-A[Input RGB Image] --> B[Convert to float 0-1]
-B --> C[Inverse Gamma]
-C --> D[Bayer Mosaic RGGB]
-D --> E[Demosaicing Bilinear]
-E --> F[White Balance]
-F --> G[Color Correction Matrix]
-G --> H[Tone Mapping]
-H --> I[Gamma Correction]
-I --> J[Convert to uint8 BGR]
-J --> K[Final Image]
-```
-
-## Results
-### Input
-![Input](data/input.png)
-
-### Bayer Mosaic
-![Bayer](results/00_bayer.png)
-
-### Demosaiced Image
-![Demosaic](results/01_demosaic.png)
-
-### White Balance
-![White Balance](results/02_white_balance.png)
-
-### Final Output
-![Final](results/final.png)
-
-## Project Structure
-
-isp-pipeline/  
-├── data/  
-├── isp/  
-│         ├── color.py  
-│         ├── demosaic.py  
-│         ├── io.py  
-│         ├── mosaic.py  
-│         └── pipeline.py  
-├── results/  
-├── main.py  
-├── requirements.txt  
-└── README.md  
-
-
-## Quickstart
-
-Install dependencies:
+需要 CMake 和支援 C++17 的編譯器。
 
 ```bash
+cmake -S cpp -B cpp/build
+cmake --build cpp/build
+cd python
 pip install -r requirements.txt
+python -m pytest
 ```
 
-Place an input image at `data/input.png`, then run:
+沒有編譯 C++ 時，兩版比對的測試會自動略過。
+
+## 在自己的電腦上開啟互動頁面
+
+需要先安裝 [Emscripten](https://emscripten.org/docs/getting_started/downloads.html)。
 
 ```bash
-python main.py --in data/input.png --out results/final.png --save-stages --wb-mode gray_world
+./web/build.sh
+python -m http.server --directory web
 ```
+
+再用瀏覽器打開 <http://localhost:8000>。
