@@ -1,78 +1,11 @@
 # isp-pipeline
 
-This project implements a simplified Image Signal Processing (ISP) pipeline in Python.
-It simulates a Bayer RGGB sensor from an RGB image and reconstructs the final RGB output through demosaicing, white balance, color correction, tone mapping, and gamma correction.
+從 0 開始實作的 ISP（Image Signal Processing）pipeline，邊學原理邊寫程式。
+每個模組先寫 Python 版，再寫 C++ 版，並比對兩者的輸出。
 
-## Pipeline Includes
+目前進度：重建架構中，第一個模組是 black level。
 
-- Inverse Gamma (Linearization)
-- Bayer mosaic simulation (RGGB)
-- Demosaicing
-- White balance
-- Color correction matrix
-- Tone mapping
-- Gamma correction
+## 專案結構
 
-
-
-## ISP Pipeline
-
-```mermaid
-flowchart TD
-A[Input RGB Image] --> B[Convert to float 0-1]
-B --> C[Inverse Gamma]
-C --> D[Bayer Mosaic RGGB]
-D --> E[Demosaicing Bilinear]
-E --> F[White Balance]
-F --> G[Color Correction Matrix]
-G --> H[Tone Mapping]
-H --> I[Gamma Correction]
-I --> J[Convert to uint8 BGR]
-J --> K[Final Image]
-```
-
-## Results
-### Input
-![Input](data/input.png)
-
-### Bayer Mosaic
-![Bayer](results/00_bayer.png)
-
-### Demosaiced Image
-![Demosaic](results/01_demosaic.png)
-
-### White Balance
-![White Balance](results/02_white_balance.png)
-
-### Final Output
-![Final](results/final.png)
-
-## Project Structure
-
-isp-pipeline/  
-├── data/  
-├── isp/  
-│         ├── color.py  
-│         ├── demosaic.py  
-│         ├── io.py  
-│         ├── mosaic.py  
-│         └── pipeline.py  
-├── results/  
-├── main.py  
-├── requirements.txt  
-└── README.md  
-
-
-## Quickstart
-
-Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-Place an input image at `data/input.png`, then run:
-
-```bash
-python main.py --in data/input.png --out results/final.png --save-stages --wb-mode gray_world
-```
+- `data/`：輸入影像
+- `legacy/`：重寫前的 Python 版，保留作為對照，用法見 [legacy/README.md](legacy/README.md)
